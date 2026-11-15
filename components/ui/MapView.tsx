@@ -27,7 +27,7 @@ export function Map({ cells }: MapProps) {
   } as unknown as ComponentProps<typeof MapContainer>;
 
   const tileOptions = {
-    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   } as unknown as ComponentProps<typeof TileLayer>;
@@ -35,7 +35,7 @@ export function Map({ cells }: MapProps) {
   return (
     <div className="h-[460px] w-full overflow-hidden rounded-lg">
       <MapContainer {...mapOptions}>
-        <TileLayer {...tileOptions} />
+        <TileLayer {...tileOptions} referrerPolicy="strict-origin-when-cross-origin"/>
         {cells.map((cell, index) => (
           <Rectangle
             key={`${cell.south}-${cell.west}-${index}`}
