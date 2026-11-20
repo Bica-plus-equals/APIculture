@@ -1,3 +1,7 @@
+## Update 20/11/2026: Created and trained the ConvLSTM model. Now scripting the experiment, creating modular code and connecting it to the demo front end. 
+Note: the model is in prototype stage, working with only 6 challens (ndvi, space, time, masking). Once the connections are made, I will be working on making it a full-fledged environmental model.
+
+
 ## Update: Created the GitHub repository and published the full-stack architecture
 
 The project now includes
