@@ -1,102 +1,146 @@
-## Update 20/11/2026: Created and trained the ConvLSTM model. Now scripting the experiment, creating modular code and connecting it to the demo front end. 
-Note: the model is in prototype stage, working with only 6 challens (ndvi, space, time, masking). Once the connections are made, I will be working on making it a full-fledged environmental model.
+# APIculture 🐝
 
+**Exploring satellite intelligence and deep learning for data-informed beekeeping.**
 
-## Update: Created the GitHub repository and published the full-stack architecture
+APIculture is an early-stage agritech project investigating how geospatial data, vegetation forecasting and interactive mapping could support decisions about hive placement and seasonal forage availability.
 
-The project now includes
+The long-term goal is to help beekeepers assess landscapes, anticipate vegetation changes and plan operations using accessible environmental intelligence.
 
-- a working front-end showcasing weather data
-- a pipeline for image forecasts from the Machine Learning Model
-- a HTTP connection via FastAPI between user input (forecasting date) and model output
+> **Project status — research & prototype (November 2026).** A web dashboard and Python API are under development, and a ConvLSTM model has been trained experimentally for NDVI forecasting. The trained model is **not yet connected end-to-end to the public dashboard**. Some dashboard maps, weather values and statistics are simulated for interface development; they should not be interpreted as real forecasts or operational beekeeping advice.
 
-## Outstanding
+## Dashboard preview
 
-- Model training , fine tuning and feature engineering
-- Database for cached forecasts
+![APIculture dashboard prototype](https://github.com/user-attachments/assets/4fbeb7e0-5d50-4933-a1b2-f4c806a95878)
 
-## Update (13rd August 2026): **Created the dashboard frontend prototype containing maps, statistics, and calendar view**
+*Early dashboard design; appearance and available features may evolve.*
 
-<img width="1433" height="792" alt="image" src="https://github.com/user-attachments/assets/4fbeb7e0-5d50-4933-a1b2-f4c806a95878" />
+## Why APIculture?
 
+Beekeeping depends on environmental conditions that vary over space and time. Identifying promising forage areas is not simply a matter of finding green vegetation: flowering, nectar availability, weather, accessibility and hive logistics also matter.
 
-## Update(3rd Aug 2026): **Exported the satellite images using Google Eath Engine API and managed the outputs in Python and Google Drive.**
+APIculture explores whether satellite-derived vegetation observations and forecasting can become useful inputs to those decisions. **NDVI is a vegetation-greenness indicator, not a direct measurement of flowering or nectar production.** Any future forage recommendations will need additional environmental information and validation.
 
-**Data checks and cleaning**
+## What's implemented
 
-<img width="539" height="395" alt="image" src="https://github.com/user-attachments/assets/97569d9e-11ec-4a74-a7b4-a80e006898f3" /> <img width="527" height="403" alt="image" src="https://github.com/user-attachments/assets/58cf438d-fa77-4baf-bd61-09e9b83054f2" />
+| Component | Current state |
+| --- | --- |
+| **Satellite data exploration** | NDVI imagery exported through Google Earth Engine and inspected for data-quality issues, including cloud contamination. |
+| **Deep learning research** | An experimental PyTorch ConvLSTM trained to forecast spatial NDVI patterns from sequences of raster inputs, using temporal and spatial features and a validity mask. |
+| **Web dashboard** | Next.js / React interface with an interactive map, date selection and summary cards. Several displayed values are currently generated for demonstration. |
+| **Python API** | FastAPI service with health, date, image and raster endpoints. The raster endpoint is designed to serve locally available, date-named GeoTIFF files. |
+| **Spatial hotspot analysis** | Exploratory identification of contiguous high-NDVI regions; integration with the application is in progress. |
 
+### Technology stack
 
-### Identified data quality issues due to cloud coverage
+**Machine learning & geospatial:** Python · PyTorch · NumPy · Rasterio · Google Earth Engine · GeoTIFF · SciPy (research workflow)
 
-<img width="1790" height="590" alt="image" src="https://github.com/user-attachments/assets/d34bd211-a635-4338-b363-2da1faeb5b14" />
+**Backend:** FastAPI · Uvicorn
 
+**Frontend:** Next.js · React · TypeScript · React-Leaflet · Tailwind CSS
 
-# Climate & Pollination Dashboard Prototype
+## System architecture
 
-This repository contains two small applications that communicate over HTTP:
-
-- **Frontend:** Next.js/React on `http://localhost:3000`
-- **Backend:** FastAPI/Python on `http://localhost:8000`
-
-Selecting a date in the sidebar sends this JSON request:
-
-```http
-POST /api/v1/inference
-Content-Type: application/json
-
-{"date":"2026-08-09"}
+```text
+Satellite imagery / environmental data
+                |
+                v
+     Preprocessing & quality checks
+                |
+                v
+   Experimental ConvLSTM forecasting
+                |
+                v
+  Forecast rasters & spatial analysis
+                |
+       [integration in progress]
+                |
+                v
+          FastAPI service
+                |
+                v
+      Next.js interactive dashboard
 ```
 
-The placeholder Python model returns climate KPIs, pollination statistics, and
-a small JSON raster grid. Replace the internals of
-`model/placeholder_inference.py` with the real CNN and clustering pipeline later
-while preserving its returned fields.
+This diagram describes the **target workflow**, not a fully deployed inference pipeline. At present, the dashboard can render demonstration data independently of the trained model, and the backend exposes separate endpoints for locally stored raster files.
 
-## First-time setup
+### Model approach
 
-From the repository root:
+The research prototype uses a **Convolutional Long Short-Term Memory network (ConvLSTM)** to learn temporal changes while retaining spatial structure. The current experiments use approximately 30-day observation windows and six input channels covering NDVI, cyclical date features, geographic coordinates and a validity mask.
 
-```powershell
+The model is still experimental: prediction quality, generalisation and suitability for ecological decision-making require further evaluation. No production-level accuracy claim is made here.
+
+## Run locally
+
+**Prerequisites:** Node.js and npm, Python 3, and a Python environment capable of installing the dependencies below.
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Bica-plus-equals/APIculture.git
+cd APIculture
 npm install
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r model\requirements.txt
 ```
 
-## Run the prototype
+Activate the environment:
 
-Open two PowerShell terminals in the repository root.
+```bash
+# macOS / Linux
+source .venv/bin/activate
 
-Terminal 1 — Python API:
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
 
-```powershell
-.\.venv\Scripts\Activate.ps1
+Install backend dependencies:
+
+```bash
+python -m pip install -r model/requirements.txt
+```
+
+Start the API in one terminal (with the virtual environment active):
+
+```bash
 npm run dev:backend
 ```
 
-Terminal 2 — Next.js frontend:
+Start the dashboard in another:
 
-```powershell
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). FastAPI's interactive API
-documentation is available at [http://localhost:8000/docs](http://localhost:8000/docs).
+- Dashboard: **http://localhost:3000**
+- API documentation: **http://localhost:8000/docs**
+- Health check: **http://localhost:8000/health**
 
-## Request path
+**Data note:** The `/api/raster?date=YYYY-MM-DD` endpoint currently looks for `data/GEE Data/NDVI_YYYY-MM-DD.tif`. Those files need to exist locally for a corresponding raster request to succeed. The dashboard's own demonstration visuals do not establish that a real forecast has been generated.
 
-```text
-Date input
-  -> DashboardContext.tsx
-  -> lib/api.ts (HTTP POST + JSON)
-  -> backend/main.py (FastAPI endpoint)
-  -> model/placeholder_inference.py
-  -> JSON response
-  -> KPI cards, statistics, and map
-```
+## Roadmap
 
-## Environment setting
+- [x] Create a dashboard prototype with map and date-selection UI
+- [x] Build initial FastAPI endpoints
+- [x] Explore and preprocess satellite vegetation imagery
+- [x] Train an initial ConvLSTM NDVI forecasting model
+- [ ] Refactor research code into a reproducible inference pipeline
+- [ ] Connect model forecasts and hotspot outputs to the dashboard
+- [ ] Evaluate forecasting performance and document results
+- [ ] Add forecast caching / storage and robust data handling
+- [ ] Incorporate additional environmental factors and assess ecological usefulness
+- [ ] Validate recommendations against relevant field or beekeeping evidence
 
-The frontend defaults to `http://localhost:8000`. To use a different API host,
-set `NEXT_PUBLIC_API_BASE_URL` in a local `.env` file.
+## Development notes
+
+The project started with a satellite-data and dashboard proof of concept in August 2026. Work in November 2026 has focused on training a spatial forecasting model and converting the research workflow into reusable application code.
+
+### Data exploration
+
+Initial inspection highlighted quality issues in the satellite inputs, including areas affected by cloud cover.
+
+![Satellite data-quality inspection](https://github.com/user-attachments/assets/d34bd211-a635-4338-b363-2da1faeb5b14)
+
+## Scope and limitations
+
+APIculture is an **independent exploratory project**, not a commercial forecasting service. Vegetation greenness does not, on its own, indicate nectar yield, pollinator suitability or optimal hive locations. Dashboard placeholder metrics are illustrative, and model outputs have not been established as decision-grade predictions.
+
+The codebase is evolving as the data processing, modelling and web application components are brought together.
