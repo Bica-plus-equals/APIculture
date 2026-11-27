@@ -55,3 +55,6 @@ def get_raster(date: str):
     filename = DATA_FOLDER / f'NDVI_{date}.tif'
 
     return FileResponse(filename)
+
+@app.get('/api/data')
+def get_data(dataset)
